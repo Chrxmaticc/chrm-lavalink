@@ -1,5 +1,6 @@
-# Render blueprint: New -> Blueprint -> pick this repo. Render reads this file,
-# builds the Dockerfile and asks for the keys marked sync: false.
+# Render blueprint: New -> Blueprint -> pick this repo. It builds the Dockerfile
+# and starts java. No env var and no script is needed: the password and the keys
+# are in application.yml.
 services:
   - type: web
     name: chrm-lavalink
@@ -8,25 +9,8 @@ services:
     region: oregon
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    # /version needs no password, so it is a safe health check.
+    # no start command: the image already starts `java -jar Lavalink.jar`.
+    # an added command would become extra arguments to java.
+    # /version needs no password, so it is a safe health check
     healthCheckPath: /version
     autoDeploy: true
-    envVars:
-      # Render makes this one for you. copy it into the bot as LAVALINK_PASSWORD.
-      - key: LAVALINK_PASSWORD
-        generateValue: true
-      # deezer plays its own audio. both are needed, or deezer stays off.
-      - key: DEEZER_ARL
-        sync: false
-      - key: DEEZER_MASTER_KEY
-        sync: false
-      # optional: these turn their source on only when both are set.
-      - key: SPOTIFY_CLIENT_ID
-        sync: false
-      - key: SPOTIFY_CLIENT_SECRET
-        sync: false
-      - key: APPLE_MUSIC_TOKEN
-        sync: false
-      # a free instance has 512 MB. 320m of heap fits; raise it on a paid plan.
-      - key: JAVA_MEMORY
-        value: 320m

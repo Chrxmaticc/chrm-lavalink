@@ -1,10 +1,10 @@
-# What entrypoint.sh writes at boot, with the keys left blank.
+# A stock Lavalink v4 config. No script runs: Lavalink reads this file and
+# downloads the LavaSrc plugin itself on start.
 #
-# Use this only when you run Lavalink.jar yourself without Docker:
-#   cp application.example.yml application.yml   (then fill in the blanks)
-# application.yml is gitignored on purpose: it holds your deezer cookie.
+# paste your deezer values at the bottom, then deploy. the bot needs only the
+# url and the password from this file. youtube is off and not installed.
 server:
-  port: 2333
+  port: 10000
   address: 0.0.0.0
 lavalink:
   pluginsDir: ./plugins
@@ -12,7 +12,7 @@ lavalink:
     - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
       repository: "https://maven.lavalink.dev/releases"
   server:
-    password: "change me"
+    password: "chrmlavalink"
     sources:
       youtube: false
       bandcamp: true
@@ -40,8 +40,8 @@ plugins:
       jiosaavn: false
       ytdlp: false
     deezer:
-      arl: "your deezer arl cookie"
-      masterDecryptionKey: "your deezer master decryption key"
+      arl: "" # paste your deezer arl cookie here
+      masterDecryptionKey: "" # paste your deezer master key here
 logging:
   level:
     root: INFO

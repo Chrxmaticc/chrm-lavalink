@@ -1,7 +1,5 @@
-# written at boot, holds keys
-application.yml
 # local node output
 logs/
-plugins/*.jar
+plugins/
 Lavalink.jar
 *.log
