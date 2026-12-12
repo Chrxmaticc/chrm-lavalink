@@ -6,6 +6,8 @@
 # HttpOnly, so javascript cannot read it -- only a browser's devtools can. See
 # the README if you get one. youtube is off and not installed.
 server:
+  # Render's proxy ends https on 443 and forwards here. A plain server of your
+  # own usually uses 2333 instead; see the README.
   port: 10000
   address: 0.0.0.0
 lavalink:

@@ -37,6 +37,23 @@ node stops. Do not pick Node or Python: this repo has no `package.json` or
 The node listens on `10000`, and Render finds that port. If Render says it
 found no port, add env `SERVER_PORT=10000`.
 
+## port 443 or 2333
+
+Render gives every service https on **443**. Its proxy sends that to the node's
+own port `10000` inside the container, so `application.yml` stays at 10000 and
+you do not set 443 yourself. The bot opens the socket on 443 when `LAVALINK_URI`
+starts with `https://`.
+
+On your own server:
+
+| you want | the node listens on | set in the bot |
+| --- | --- | --- |
+| https on 443 | `10000`, behind a proxy on 443 | `https://your-domain` |
+| plain on 2333 | `2333` in `application.yml` | `http://your-ip:2333` |
+
+This repo does no TLS itself. Caddy or nginx does that part, and forwards to the
+node.
+
 ## memory on 512 MB
 
 Render free and Starter give 512 MB, and the JVM needs memory outside the heap.
