@@ -86,3 +86,15 @@ If the bot runs on this same PC, skip the tunnel and set
   node that many people use, a small paid host is better.
 - A named Cloudflare tunnel keeps one URL, but it needs a domain, and a domain
   costs money. The quick tunnel is the free way.
+
+## if the tunnel does not connect
+
+If `cloudflared` prints `connection refused` on port **7844**, the network blocks
+it. A school or work wifi often does. Try another network, or use a tunnel over
+ssh. `localhost.run` needs no account and no card:
+
+```sh
+ssh -R 80:localhost:10000 nokey@localhost.run
+```
+
+It prints an https URL too, and that URL also changes each time.
