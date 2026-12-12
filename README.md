@@ -8,9 +8,23 @@ start command field stays empty.
 **SoundCloud is the source**, and it needs no key. So the node works as soon as it
 deploys. YouTube is off everywhere.
 
-The search is lavalink's **own** soundcloud source, not LavaSrc's. LavaSrc's
-`scsearch` provider answered `Something went wrong while looking up the track`
-now and then, so `providers` is empty here; the plugin stays for deezer only.
+## soundcloud plays through soundy
+
+SoundCloud stopped serving the two formats Lavalink's own SoundCloud source reads
+(`progressive audio/mpeg` and legacy HLS `audio/mpegurl`). Its resolver now
+answers 404 for them. Tracks fail with `Did not detect any supported formats`.
+
+The one format SoundCloud still serves is fragmented-MP4 HLS (`audio/mp4`), and
+the [soundy](https://github.com/lowkwrs/soundy) plugin reads it. So this node:
+
+| setting | value | why |
+| --- | --- | --- |
+| `lavalink.server.sources.soundcloud` | `false` | the built-in one is registered first and would take the search, then fail |
+| `plugins.soundy.enabled` | `true` | soundy answers `scsearch:` and soundcloud links |
+| `lavalink.plugins` (soundy) | `com.waris4ly.soundy:plugin:1.1.0` | downloaded on start, like LavaSrc |
+
+Seeking inside a soundy track does not work yet: soundcloud's playlists carry no
+seek index. Pause, skip, volume and queue work.
 
 ## deploy on Render
 
@@ -78,6 +92,7 @@ Good, in the Render log:
 | --- | --- |
 | `Picked up JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m` | the heap cap took effect |
 | `Found plugin 'lavasrc-plugin' version 4.8.3` | LavaSrc is there |
+| `Found plugin 'soundy-plugin' version 1.1.0` | soundy is there |
 | `Lavalink is ready to accept connections.` | the node is up |
 
 Bad:
@@ -140,6 +155,6 @@ curl -H "Authorization: chrmlavalink" https://your-service.onrender.com/v4/info
 
 | file | what it is |
 | --- | --- |
-| `application.yml` | the whole config: port, password, soundcloud, no youtube |
+| `application.yml` | the whole config: port, password, soundy, no youtube |
 | `Dockerfile` | stock Lavalink image, `application.yml`, heap line |
 | `render.yaml` | the blueprint: port, health check, no start command |
