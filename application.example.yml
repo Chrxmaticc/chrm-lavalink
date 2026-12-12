@@ -1,1 +1,50 @@
-PLACEHOLDER_EXAMPLE
+# What entrypoint.sh writes at boot, with the keys left blank.
+#
+# Use this only when you run Lavalink.jar yourself without Docker:
+#   cp application.example.yml application.yml   (then fill in the blanks)
+# application.yml is gitignored on purpose: it holds your deezer cookie.
+server:
+  port: 2333
+  address: 0.0.0.0
+lavalink:
+  pluginsDir: ./plugins
+  plugins:
+    - dependency: "com.github.topi314.lavasrc:lavasrc-plugin:4.8.3"
+      repository: "https://maven.lavalink.dev/releases"
+  server:
+    password: "change me"
+    sources:
+      youtube: false
+      bandcamp: true
+      soundcloud: true
+      twitch: true
+      vimeo: true
+      nico: false
+      http: true
+      local: false
+plugins:
+  lavasrc:
+    providers:
+      - "dzsearch:%QUERY%"
+      - "dzisrc:%ISRC%"
+      - "scsearch:%QUERY%"
+    sources:
+      spotify: false
+      applemusic: false
+      deezer: true
+      yandexmusic: false
+      flowerytts: false
+      vkmusic: false
+      tidal: false
+      qobuz: false
+      jiosaavn: false
+      ytdlp: false
+    deezer:
+      arl: "your deezer arl cookie"
+      masterDecryptionKey: "your deezer master decryption key"
+logging:
+  level:
+    root: INFO
+  logback:
+    rollingpolicy:
+      max-history: 3

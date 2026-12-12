@@ -1,1 +1,32 @@
-PLACEHOLDER_RENDER
+# Render blueprint: New -> Blueprint -> pick this repo. Render reads this file,
+# builds the Dockerfile and asks for the keys marked sync: false.
+services:
+  - type: web
+    name: chrm-lavalink
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # /version needs no password, so it is a safe health check.
+    healthCheckPath: /version
+    autoDeploy: true
+    envVars:
+      # Render makes this one for you. copy it into the bot as LAVALINK_PASSWORD.
+      - key: LAVALINK_PASSWORD
+        generateValue: true
+      # deezer plays its own audio. both are needed, or deezer stays off.
+      - key: DEEZER_ARL
+        sync: false
+      - key: DEEZER_MASTER_KEY
+        sync: false
+      # optional: these turn their source on only when both are set.
+      - key: SPOTIFY_CLIENT_ID
+        sync: false
+      - key: SPOTIFY_CLIENT_SECRET
+        sync: false
+      - key: APPLE_MUSIC_TOKEN
+        sync: false
+      # a free instance has 512 MB. 320m of heap fits; raise it on a paid plan.
+      - key: JAVA_MEMORY
+        value: 320m
