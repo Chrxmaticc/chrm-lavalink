@@ -18,18 +18,37 @@ node; it must start with `4.2.`.
 
 Render drops **UDP**. Lavalink sends voice over UDP, so a node on Render can
 never play audio: the join times out, Lavalink answers **500** with `Failed to
-connect to voice server`, and Discord marks the account with a warning icon. A
-longer timeout only makes the failure later. See [docs/voice.md](docs/voice.md).
+connect to voice server`, and Discord marks the account with a warning icon. No
+timeout, port or setting changes that. See [docs/voice.md](docs/voice.md).
 
 A node must also stay up all day. Two hosts do that for free and keep UDP:
 
 | host | what it costs | card |
 | --- | --- | --- |
+| Northflank Sandbox | free; up to $20 of use a month | yes, to prove who you are |
 | Fly.io Free plan | $5 of use a month; a 512 MB machine is $3.69 of it | yes |
-| Oracle Cloud Always Free | $0 for a full VM | yes, and a phone |
 
 Railway keeps UDP, but a free service sleeps after 5 to 10 minutes without
 traffic, so the music stops. Use it for a test, not for all day.
+
+### Northflank
+
+The Sandbox plan is free and **always on**: it does not sleep. A service of
+0.5 vCPU and 1 GB costs about $12 of the $20, so it fits. Northflank lets all
+outbound traffic out by default, so the node keeps UDP.
+
+1. Sign up at <https://app.northflank.com/signup>. A card proves who you are;
+   the plan stays Sandbox and the card is not charged.
+2. **Create project** → **Create service** → **Deployment**.
+3. Build from the `chrm-lavalink` repo, `Dockerfile`, branch `main`.
+4. Plan **nf-compute-50** (0.5 vCPU, 1 GB).
+5. Add port **10000**, protocol **HTTP**, public on.
+6. Deploy. The URL ends in `.code.run`.
+
+Do not set a start command. The image starts the node.
+
+A public port carries only HTTP. That is enough: the node reaches Discord on
+UDP from inside, and the bot reaches the node on HTTPS.
 
 ### Fly.io
 
@@ -39,16 +58,6 @@ traffic, so the music stops. Use it for a test, not for all day.
 3. Run `fly deploy`. The `fly.toml` here sets port 10000, 512 MB and no auto
    stop, so the machine stays up when the channel is empty.
 4. The URL is `https://<app>.fly.dev`.
-
-Do not set a start command. The image starts the node itself.
-
-### Oracle Cloud Always Free
-
-A VM there runs all month at $0: up to 2 OCPU and 12 GB of Arm, and 10 TB out.
-It is a plain Linux box, so use the docker lines in
-[docs/self-host.md](docs/self-host.md). Oracle may take back a VM that stays
-under 20% use for 7 days, and a quiet node can hit that. Keep this repo as the
-backup, so a new VM takes minutes.
 
 ### Railway
 
