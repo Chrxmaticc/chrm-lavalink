@@ -18,8 +18,24 @@ LAVALINK_URI=https://chrm-lavalink.onrender.com
 LAVALINK_PASSWORD=chrmlavalink
 ```
 
-No Blueprint? **Web Service** → **Docker** → this repo, and leave **Start
-Command** empty. Anything there becomes an argument to java. Keep port `10000`.
+No Blueprint? **Web Service** → **Docker** → this repo. Then:
+
+| field | value |
+| --- | --- |
+| Dockerfile Path | `./Dockerfile` |
+| Docker Build Context | `.` (the repo root) |
+| Docker Command | leave empty |
+| Health Check Path | `/version` |
+| Port | `10000` |
+| Env vars | none |
+
+A Docker runtime has no build command: Render runs `docker build` on the
+Dockerfile. The image already runs `java -jar Lavalink.jar`, so keep the
+Docker Command empty. Any text there is added to the java line and the node
+stops. Do not pick Node or Python: this repo has no `package.json` or
+`requirements.txt`.
+
+If the log says the port is not open, add env `SERVER_PORT=10000`.
 
 ## memory on 512 MB
 

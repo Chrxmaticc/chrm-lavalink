@@ -1,4 +1,6 @@
+# Keep the build context small. Do NOT list application.yml here: the
+# Dockerfile copies it into the image, and an ignored file is not in the
+# context, so the COPY fails and Render stops at the build step.
 .git
-application.yml
 logs
 *.log
