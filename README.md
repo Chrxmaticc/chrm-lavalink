@@ -5,21 +5,8 @@ A plain [Lavalink](https://github.com/lavalink-devs/Lavalink) v4 node for
 everything, and the stock image runs `java -jar Lavalink.jar` by itself, so the
 start command field stays empty.
 
-Deezer is on and plays its own audio. SoundCloud is on too and needs no keys, so
-the node still works when deezer fails. YouTube is off everywhere.
-
-## the one value you add
-
-`application.yml` already has the public master key
-(`g4el58wc0zvf9na1`). Only `arl` is missing:
-
-1. Log in on <https://www.deezer.com> in a browser.
-2. Press `F12` → **Application** (Chrome) or **Storage** (Firefox) → **Cookies**
-   → `https://www.deezer.com`.
-3. Copy the value of the `arl` row into `application.yml`, then commit.
-
-The `arl` is a login session: it dies when you log out everywhere or deezer
-expires it. Free accounts play low quality, paid accounts 320 kbps and FLAC.
+**SoundCloud is the source**, and it needs no key. So the node works as soon as it
+deploys. YouTube is off everywhere.
 
 ## deploy on Render
 
@@ -60,8 +47,6 @@ Bad:
 
 - `OutOfMemoryError` or `Killed`: lower `-Xmx`.
 - `Failed to download plugin`: redeploy.
-- `Deezer master decryption key is possibly invalid`: put `g4el58wc0zvf9na1` back.
-- `Failed to get deezer token` or `401`: the `arl` is empty or expired.
 - `Application failed`: a YAML error. Read the lines above it.
 
 ## uptimerobot
@@ -72,6 +57,23 @@ minutes (the free minimum). `/version` needs no password. Use the keyword `4.`
 if you want a failure when the answer is not a version.
 
 750 free hours a month is about one always-on service. Keep one awake, not two.
+
+## deezer, if you want it
+
+Deezer plays its own audio and higher quality, but it needs the `arl` cookie of
+your own deezer account. That cookie is **HttpOnly**: javascript cannot read it,
+so there is no bookmarklet and no `document.cookie` trick. You need a browser
+with devtools:
+
+1. Log in on <https://www.deezer.com>.
+2. Press `F12` → **Application** (Chrome, Edge) or **Storage** (Firefox) →
+   **Cookies** → `https://www.deezer.com`.
+3. Copy the value of the `arl` row.
+4. Put it in `application.yml` as written in the comment there, set
+   `deezer: true`, and add the two `dz` lines above `scsearch`.
+
+On an iPhone there is no devtools, so do this on a computer once. The `arl` dies
+when you log out everywhere or deezer expires it.
 
 ## run it yourself
 
@@ -94,16 +96,13 @@ Then `LAVALINK_URI=http://127.0.0.1:10000`.
 ```sh
 curl https://your-service.onrender.com/version   # 4.x
 curl -H "Authorization: chrmlavalink" https://your-service.onrender.com/v4/info
-# "sourceManagers": ["deezer", "soundcloud", ...]
+# "sourceManagers": ["soundcloud", ...]
 ```
-
-No `deezer` in `sourceManagers`: the `arl` is empty or expired. The node still
-runs on SoundCloud.
 
 ## files
 
 | file | what it is |
 | --- | --- |
-| `application.yml` | the whole config: port, password, deezer, no youtube |
+| `application.yml` | the whole config: port, password, soundcloud, no youtube |
 | `Dockerfile` | stock Lavalink image, `application.yml`, heap line |
 | `render.yaml` | the blueprint: port, health check, no start command |
