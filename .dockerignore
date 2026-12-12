@@ -1,0 +1,4 @@
+.git
+application.yml
+logs
+*.log

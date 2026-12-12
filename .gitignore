@@ -1,0 +1,7 @@
+# written at boot, holds keys
+application.yml
+# local node output
+logs/
+plugins/*.jar
+Lavalink.jar
+*.log

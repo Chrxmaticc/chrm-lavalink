@@ -1,1 +1,1 @@
-# chrm-lavalink
+PLACEHOLDER_README
