@@ -24,6 +24,12 @@ lavalink:
     # download fails with 404 and the plugin never loads.
   server:
     password: "chrmlavalink"
+    # The node gives up on a voice join after this long, and answers the bot
+    # with 500 "Failed to connect to voice server". The stock 3s is too short
+    # for a small or cold host: the account stays in the channel with no audio
+    # and discord marks it with a warning icon. 15s covers a slow start.
+    timeouts:
+      connectTimeoutMs: 15000
     sources:
       youtube: false
       bandcamp: true
