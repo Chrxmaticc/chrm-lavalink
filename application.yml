@@ -1,8 +1,9 @@
 # A stock Lavalink v4 config. No script runs: Lavalink reads this file and
 # downloads the LavaSrc plugin itself on start.
 #
-# paste your deezer values at the bottom, then deploy. the bot needs only the
-# url and the password from this file. youtube is off and not installed.
+# paste your deezer arl into the deezer block at the bottom, then deploy. the bot
+# needs only the url and the password from this file. youtube is off and not
+# installed.
 server:
   port: 10000
   address: 0.0.0.0
@@ -41,7 +42,9 @@ plugins:
       ytdlp: false
     deezer:
       arl: "" # paste your deezer arl cookie here
-      masterDecryptionKey: "" # paste your deezer master key here
+      # the master key is a public constant, not a secret. lavasrc checks it
+      # against a hash of the same string.
+      masterDecryptionKey: "g4el58wc0zvf9na1"
 logging:
   level:
     root: INFO
