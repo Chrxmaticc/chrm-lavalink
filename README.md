@@ -12,19 +12,27 @@ deploys. YouTube is off everywhere.
 
 SoundCloud stopped serving the two formats Lavalink's own SoundCloud source reads
 (`progressive audio/mpeg` and legacy HLS `audio/mpegurl`). Its resolver now
-answers 404 for them. Tracks fail with `Did not detect any supported formats`.
+answers 404 for them, so tracks fail with `Did not detect any supported formats`.
 
 The one format SoundCloud still serves is fragmented-MP4 HLS (`audio/mp4`), and
-the [soundy](https://github.com/lowkwrs/soundy) plugin reads it. So this node:
+the [soundy](https://github.com/lpaiu-cs/soundy-plugin) plugin reads it. So this
+node:
 
 | setting | value | why |
 | --- | --- | --- |
 | `lavalink.server.sources.soundcloud` | `false` | the built-in one is registered first and would take the search, then fail |
 | `plugins.soundy.enabled` | `true` | soundy answers `scsearch:` and soundcloud links |
-| `lavalink.plugins` (soundy) | `com.waris4ly.soundy:plugin:1.1.0` | downloaded on start, like LavaSrc |
+| `Dockerfile` | `soundy-plugin-1.1.1.jar` | copied into `plugins/` at build time |
 
-Seeking inside a soundy track does not work yet: soundcloud's playlists carry no
-seek index. Pause, skip, volume and queue work.
+soundy is **not** on a maven that Lavalink can download from. Do not put it under
+`lavalink.plugins`: that download fails with 404 and the plugin never loads, which
+is why `.services` from the bot showed no `soundy-plugin`. The Dockerfile fetches
+the jar from the release and copies it into `plugins/`, so the image carries it.
+
+A track plays only when SoundCloud offers a full-length stream in that format.
+DRM-protected tracks, 30-second previews and region-blocked tracks do not play,
+and the error names the code: `SOUNDCLOUD_DRM`, `SOUNDCLOUD_PREVIEW`,
+`SOUNDCLOUD_BLOCKED`, `SOUNDCLOUD_NOT_STREAMABLE`, `SOUNDCLOUD_NO_STREAM`.
 
 ## deploy on Render
 
@@ -92,13 +100,14 @@ Good, in the Render log:
 | --- | --- |
 | `Picked up JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m` | the heap cap took effect |
 | `Found plugin 'lavasrc-plugin' version 4.8.3` | LavaSrc is there |
-| `Found plugin 'soundy-plugin' version 1.1.0` | soundy is there |
+| `Found plugin 'soundy-plugin' version 1.1.1` | soundy is there |
 | `Lavalink is ready to accept connections.` | the node is up |
 
 Bad:
 
 - `OutOfMemoryError` or `Killed`: lower `-Xmx`.
-- `Failed to download plugin`: redeploy.
+- `Failed to download plugin`: redeploy. That is LavaSrc only; soundy comes in
+  the image and is never downloaded.
 - `Application failed`: a YAML error. Read the lines above it.
 
 ## uptimerobot
@@ -134,10 +143,13 @@ docker build -t chrm-lavalink .
 docker run --rm -p 10000:10000 chrm-lavalink
 ```
 
-Or with Java 17+, in this folder:
+Without docker, use Java 17+, then put both jars in `plugins/`:
 
 ```sh
+mkdir -p plugins
 curl -LO https://github.com/lavalink-devs/Lavalink/releases/latest/download/Lavalink.jar
+curl -Lo plugins/soundy-plugin-1.1.1.jar \
+  https://github.com/lpaiu-cs/soundy-plugin/releases/download/v1.1.1/soundy-plugin-1.1.1.jar
 java -jar Lavalink.jar
 ```
 
@@ -148,7 +160,7 @@ Then `LAVALINK_URI=http://127.0.0.1:10000`.
 ```sh
 curl https://your-service.onrender.com/version   # 4.x
 curl -H "Authorization: chrmlavalink" https://your-service.onrender.com/v4/info
-# "sourceManagers": ["soundcloud", ...]
+# "sourceManagers": ["soundcloud", ...] and plugins with soundy-plugin
 ```
 
 ## files
@@ -156,5 +168,5 @@ curl -H "Authorization: chrmlavalink" https://your-service.onrender.com/v4/info
 | file | what it is |
 | --- | --- |
 | `application.yml` | the whole config: port, password, soundy, no youtube |
-| `Dockerfile` | stock Lavalink image, `application.yml`, heap line |
+| `Dockerfile` | stock Lavalink image, `application.yml`, the soundy jar, heap line |
 | `render.yaml` | the blueprint: port, health check, no start command |
