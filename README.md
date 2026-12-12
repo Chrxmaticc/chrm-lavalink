@@ -27,9 +27,14 @@ A node must also stay up all day. Two hosts do that for free and keep UDP:
 | --- | --- | --- |
 | Northflank Sandbox | free; up to $20 of use a month | yes, to prove who you are |
 | Fly.io Free plan | $5 of use a month; a 512 MB machine is $3.69 of it | yes |
+| your own PC + a quick tunnel | free | no |
 
 Railway keeps UDP, but a free service sleeps after 5 to 10 minutes without
 traffic, so the music stops. Use it for a test, not for all day.
+
+A PC at home needs no card and no account: run the node there, and let
+[cloudflared](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+give the bot an https URL. See [docs/own-pc.md](docs/own-pc.md).
 
 ### Northflank
 
@@ -89,6 +94,7 @@ the node password.
 | [docs/voice.md](docs/voice.md) | the 500, the warning icon, the timeout, one voice session, health |
 | [docs/deezer.md](docs/deezer.md) | the `arl` cookie and the deezer lines |
 | [docs/self-host.md](docs/self-host.md) | port 443 or 2333, docker and java, the checks |
+| [docs/own-pc.md](docs/own-pc.md) | your own PC and a free tunnel, no card |
 
 `application.yml` is the whole config: port, password, soundy, no youtube.
 `Dockerfile` is the stock image, the config, the soundy jar and the heap line.

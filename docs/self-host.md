@@ -46,6 +46,9 @@ java -jar Lavalink.jar
 
 Then `LAVALINK_URI=http://127.0.0.1:10000`.
 
+A node on your own PC can also reach a bot that runs somewhere else. A free
+quick tunnel does that with no card: see [own-pc.md](own-pc.md).
+
 ## check
 
 ```sh
