@@ -26,16 +26,16 @@ No Blueprint? **Web Service** → **Docker** → this repo. Then:
 | Docker Build Context | `.` (the repo root) |
 | Docker Command | leave empty |
 | Health Check Path | `/version` |
-| Port | `10000` |
 | Env vars | none |
 
 A Docker runtime has no build command: Render runs `docker build` on the
 Dockerfile. The image already runs `java -jar Lavalink.jar`, so keep the
-Docker Command empty. Any text there is added to the java line and the node
-stops. Do not pick Node or Python: this repo has no `package.json` or
+Docker Command empty. Any text there becomes an extra argument to java and the
+node stops. Do not pick Node or Python: this repo has no `package.json` or
 `requirements.txt`.
 
-If the log says the port is not open, add env `SERVER_PORT=10000`.
+The node listens on `10000`, and Render finds that port. If Render says it
+found no port, add env `SERVER_PORT=10000`.
 
 ## memory on 512 MB
 
