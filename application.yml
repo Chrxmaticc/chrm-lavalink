@@ -1,9 +1,10 @@
 # A stock Lavalink v4 config. No script runs: Lavalink reads this file and
 # downloads the LavaSrc plugin itself on start.
 #
-# paste your deezer arl into the deezer block at the bottom, then deploy. the bot
-# needs only the url and the password from this file. youtube is off and not
-# installed.
+# soundcloud is the source we search, and it needs no key. deezer is off: it
+# needs the arl cookie of a logged-in deezer account, and that cookie is
+# HttpOnly, so javascript cannot read it -- only a browser's devtools can. See
+# the README if you get one. youtube is off and not installed.
 server:
   port: 10000
   address: 0.0.0.0
@@ -26,13 +27,15 @@ lavalink:
 plugins:
   lavasrc:
     providers:
-      - "dzsearch:%QUERY%"
-      - "dzisrc:%ISRC%"
       - "scsearch:%QUERY%"
+      # to turn deezer on, add your arl in a deezer block below, set
+      # `deezer: true`, and put these two lines above scsearch:
+      # - "dzsearch:%QUERY%"
+      # - "dzisrc:%ISRC%"
     sources:
       spotify: false
       applemusic: false
-      deezer: true
+      deezer: false
       yandexmusic: false
       flowerytts: false
       vkmusic: false
@@ -40,11 +43,10 @@ plugins:
       qobuz: false
       jiosaavn: false
       ytdlp: false
-    deezer:
-      arl: "" # paste your deezer arl cookie here
-      # the master key is a public constant, not a secret. lavasrc checks it
-      # against a hash of the same string.
-      masterDecryptionKey: "g4el58wc0zvf9na1"
+    # deezer, when you have an arl (the master key is a public constant):
+    # deezer:
+    #   arl: "paste the arl cookie here"
+    #   masterDecryptionKey: "g4el58wc0zvf9na1"
 logging:
   level:
     root: INFO
