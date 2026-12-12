@@ -12,15 +12,28 @@ keys, so the node still works when deezer fails. YouTube is off everywhere.
 
 ## before you deploy
 
-Open `application.yml` and put your two deezer values in:
+Only one value is missing: `arl`. The master key is already in the file, because
+it is a public constant, not a secret (`g4el58wc0zvf9na1`).
 
-```yaml
-    deezer:
-      arl: "paste your deezer arl cookie"
-      masterDecryptionKey: "paste your deezer master key"
-```
+1. Open <https://www.deezer.com> in a browser and log in.
+2. Press `F12`, open **Application** (Chrome) or **Storage** (Firefox), then
+   **Cookies** → `https://www.deezer.com`.
+3. Find the row `arl` and copy its value. It is long, and it is the whole value.
+4. Paste it in `application.yml`:
 
-Then commit. The password in the same file is `chrmlavalink`; change that line
+   ```yaml
+       deezer:
+         arl: "the value you copied"
+         masterDecryptionKey: "g4el58wc0zvf9na1"
+   ```
+
+5. Commit. Render deploys again with the new value.
+
+The `arl` is a login session of your deezer account. It stops working when you
+log out everywhere or deezer expires it; then copy a new one. A free account
+plays low quality, a paid account plays 320 kbps and FLAC.
+
+The password in the same file is `chrmlavalink`; change that line
 if you want another one.
 
 ## deploy on Render
@@ -71,8 +84,8 @@ curl -H "Authorization: chrmlavalink" \
 # "sourceManagers": ["deezer", "soundcloud", ...]
 ```
 
-If `deezer` is missing from `sourceManagers`, one of the two deezer values is
-empty or wrong. The node still runs on SoundCloud.
+If `deezer` is missing from `sourceManagers`, the `arl` is empty or expired. The
+node still runs on SoundCloud.
 
 ## plan notes
 
@@ -82,10 +95,9 @@ empty or wrong. The node still runs on SoundCloud.
 
 ## keys
 
-- **arl**: open deezer in a browser, log in, and read the `arl` cookie in the
-  developer tools.
-- **master decryption key**: see the deezer section of the
-  [LavaSrc readme](https://github.com/topi314/LavaSrc#deezer).
+- **arl**: log in on deezer.com, then read the `arl` cookie (steps above).
+- **master decryption key**: `g4el58wc0zvf9na1`. It is a public constant. LavaSrc
+  hashes it and warns in the log when it is wrong.
 
 Both live in `application.yml` in this repo. The bot repo never holds them: it
 only needs `LAVALINK_URI` and `LAVALINK_PASSWORD`.
@@ -96,4 +108,4 @@ only needs `LAVALINK_URI` and `LAVALINK_PASSWORD`.
 | --- | --- |
 | `application.yml` | the whole node config: port, password, deezer, no youtube |
 | `Dockerfile` | the stock Lavalink image plus that file |
-| `render.yaml` | the Render blueprint, with the start command and health check |
+| `render.yaml` | the Render blueprint, with the health check and no start command |
