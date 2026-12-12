@@ -1,0 +1,24 @@
+# Fly.io config for this node.
+#
+# Deploy: `fly launch --no-deploy`, then `fly deploy`. No start command: the
+# image runs `java -jar Lavalink.jar` itself, and it listens on 10000.
+#
+# `fly launch` writes its own app name; keep that line and leave the rest.
+# The machine stays up when the channel is empty, because auto stop is off.
+app = "chrm-lavalink"
+primary_region = "iad"
+
+[build]
+
+[http_service]
+  internal_port = 10000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  min_machines_running = 1
+
+# 256 MB is too small for the JVM plus the heap. 512 MB costs $3.69 a month,
+# inside the $5 that the Free plan gives every month.
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

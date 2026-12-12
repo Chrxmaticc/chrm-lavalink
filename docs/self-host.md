@@ -1,8 +1,9 @@
 # port 443 or 2333
 
-Railway gives every service https on **443**. Its edge sends that to the port you
-set, `10000`, so `application.yml` stays at 10000 and you do not set 443 yourself.
-The bot opens the socket on 443 when `LAVALINK_URI` starts with `https://`.
+A PaaS such as Railway or Fly.io ends https on **443** and sends it to the port
+you set, `10000`, so `application.yml` stays at 10000 and you do not set 443
+yourself. The bot opens the socket on 443 when `LAVALINK_URI` starts with
+`https://`.
 
 On your own server:
 
@@ -48,14 +49,15 @@ Then `LAVALINK_URI=http://127.0.0.1:10000`.
 ## check
 
 ```sh
-curl https://your-service.up.railway.app/version   # 4.x
-curl -H "Authorization: chrmlavalink" https://your-service.up.railway.app/v4/info
+curl https://your-node.example/version   # 4.x
+curl -H "Authorization: chrmlavalink" https://your-node.example/v4/info
 # "sourceManagers": ["soundcloud", ...] and plugins with soundy-plugin
 ```
 
 ## uptimerobot
 
-A free instance can sleep when nothing uses it, and the music stops. Add an
-**HTTP(s)** monitor for `https://your-service.up.railway.app/version`, every 5
-minutes. `/version` needs no password. Use the keyword `4.` if you want a
-failure when the answer is not a version.
+A free instance on Railway sleeps when nothing uses it, and the music stops. Add
+an **HTTP(s)** monitor for `https://your-node.example/version`, every 5 minutes.
+`/version` needs no password. Use the keyword `4.` to get a failure when the
+answer is not a version. The `fly.toml` in this repo sets no auto stop, so a Fly
+machine needs no monitor.
