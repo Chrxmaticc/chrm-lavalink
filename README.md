@@ -1,111 +1,109 @@
 # chrm-lavalink
 
 A plain [Lavalink](https://github.com/lavalink-devs/Lavalink) v4 node for
-[chrm](https://github.com/Chrxmaticc/chrm).
+[chrm](https://github.com/Chrxmaticc/chrm). One `application.yml` holds
+everything, and the stock image runs `java -jar Lavalink.jar` by itself, so the
+start command field stays empty.
 
-No script, no config builder: one `application.yml` holds everything. The stock
-Lavalink image already runs `java -jar Lavalink.jar`, so the start command field
-stays empty. Lavalink downloads the LavaSrc plugin alone on start.
+Deezer is on and plays its own audio. SoundCloud is on too and needs no keys, so
+the node still works when deezer fails. YouTube is off everywhere.
 
-Deezer is on, and it plays the audio itself. SoundCloud is on too, and needs no
-keys, so the node still works when deezer fails. YouTube is off everywhere.
+## the one value you add
 
-## before you deploy
+`application.yml` already has the public master key
+(`g4el58wc0zvf9na1`). Only `arl` is missing:
 
-Only one value is missing: `arl`. The master key is already in the file, because
-it is a public constant, not a secret (`g4el58wc0zvf9na1`).
+1. Log in on <https://www.deezer.com> in a browser.
+2. Press `F12` → **Application** (Chrome) or **Storage** (Firefox) → **Cookies**
+   → `https://www.deezer.com`.
+3. Copy the value of the `arl` row into `application.yml`, then commit.
 
-1. Open <https://www.deezer.com> in a browser and log in.
-2. Press `F12`, open **Application** (Chrome) or **Storage** (Firefox), then
-   **Cookies** → `https://www.deezer.com`.
-3. Find the row `arl` and copy its value. It is long, and it is the whole value.
-4. Paste it in `application.yml`:
-
-   ```yaml
-       deezer:
-         arl: "the value you copied"
-         masterDecryptionKey: "g4el58wc0zvf9na1"
-   ```
-
-5. Commit. Render deploys again with the new value.
-
-The `arl` is a login session of your deezer account. It stops working when you
-log out everywhere or deezer expires it; then copy a new one. A free account
-plays low quality, a paid account plays 320 kbps and FLAC.
-
-The password in the same file is `chrmlavalink`; change that line
-if you want another one.
+The `arl` is a login session: it dies when you log out everywhere or deezer
+expires it. Free accounts play low quality, paid accounts 320 kbps and FLAC.
 
 ## deploy on Render
 
-1. **New** → **Blueprint** → pick this repo → apply. Render reads `render.yaml`,
-   builds the `Dockerfile` and starts java on port `10000`.
-2. Wait for the log line `Lavalink is ready to accept connections`.
-3. Copy the service URL, for example `https://chrm-lavalink.onrender.com`.
-4. In the bot, set:
+**New** → **Blueprint** → this repo → apply. Wait for the log line
+`Lavalink is ready to accept connections.`, then set in the bot:
 
-   ```
-   LAVALINK_URI=https://chrm-lavalink.onrender.com
-   LAVALINK_PASSWORD=chrmlavalink
-   ```
+```
+LAVALINK_URI=https://chrm-lavalink.onrender.com
+LAVALINK_PASSWORD=chrmlavalink
+```
 
-   The bot turns `https` into `wss` for the socket by itself.
+No Blueprint? **Web Service** → **Docker** → this repo, and leave **Start
+Command** empty. Anything there becomes an argument to java. Keep port `10000`.
 
-No Blueprint? Make a **Web Service** → **Docker** → this repo. Leave the
-**Start Command** empty: the image starts java itself. Adding something there
-would pass it to java as an argument. Keep the port at `10000`.
+## memory on 512 MB
+
+Render free and Starter give 512 MB, and the JVM needs memory outside the heap.
+The cap is line 10 of `Dockerfile`:
+
+```
+ENV JAVA_TOOL_OPTIONS="-Xms64m -Xmx256m -XX:+UseSerialGC"
+```
+
+Change the number there. `320m` is the most on 512 MB; more and the container is
+killed for memory.
+
+## is it healthy
+
+Good, in the Render log:
+
+| line | what it means |
+| --- | --- |
+| `Picked up JAVA_TOOL_OPTIONS: -Xms64m -Xmx256m` | the heap cap took effect |
+| `Found plugin 'lavasrc-plugin' version 4.8.3` | LavaSrc is there |
+| `Lavalink is ready to accept connections.` | the node is up |
+
+Bad:
+
+- `OutOfMemoryError` or `Killed`: lower `-Xmx`.
+- `Failed to download plugin`: redeploy.
+- `Deezer master decryption key is possibly invalid`: put `g4el58wc0zvf9na1` back.
+- `Failed to get deezer token` or `401`: the `arl` is empty or expired.
+- `Application failed`: a YAML error. Read the lines above it.
+
+## uptimerobot
+
+A free instance sleeps when nothing calls it, and the music stops. Add an
+**HTTP(s)** monitor for `https://your-service.onrender.com/version`, every 5
+minutes (the free minimum). `/version` needs no password. Use the keyword `4.`
+if you want a failure when the answer is not a version.
+
+750 free hours a month is about one always-on service. Keep one awake, not two.
 
 ## run it yourself
-
-With Docker, from this folder:
 
 ```sh
 docker build -t chrm-lavalink .
 docker run --rm -p 10000:10000 chrm-lavalink
 ```
 
-Without Docker, with Java 17 or newer:
+Or with Java 17+, in this folder:
 
 ```sh
 curl -LO https://github.com/lavalink-devs/Lavalink/releases/latest/download/Lavalink.jar
 java -jar Lavalink.jar
 ```
 
-The node is then at `http://127.0.0.1:10000`, password `chrmlavalink`, and
-`LAVALINK_URI=http://127.0.0.1:10000` points the bot at it.
+Then `LAVALINK_URI=http://127.0.0.1:10000`.
 
-## check it
+## check
 
 ```sh
-curl https://your-service.onrender.com/version      # 4.x
-
-curl -H "Authorization: chrmlavalink" \
-  https://your-service.onrender.com/v4/info
+curl https://your-service.onrender.com/version   # 4.x
+curl -H "Authorization: chrmlavalink" https://your-service.onrender.com/v4/info
 # "sourceManagers": ["deezer", "soundcloud", ...]
 ```
 
-If `deezer` is missing from `sourceManagers`, the `arl` is empty or expired. The
-node still runs on SoundCloud.
-
-## plan notes
-
-- **Free** (512 MB): the service sleeps when nothing calls it, and music stops.
-  Fine to test.
-- **Starter**: no sleep. Use it if the music must keep playing.
-
-## keys
-
-- **arl**: log in on deezer.com, then read the `arl` cookie (steps above).
-- **master decryption key**: `g4el58wc0zvf9na1`. It is a public constant. LavaSrc
-  hashes it and warns in the log when it is wrong.
-
-Both live in `application.yml` in this repo. The bot repo never holds them: it
-only needs `LAVALINK_URI` and `LAVALINK_PASSWORD`.
+No `deezer` in `sourceManagers`: the `arl` is empty or expired. The node still
+runs on SoundCloud.
 
 ## files
 
 | file | what it is |
 | --- | --- |
-| `application.yml` | the whole node config: port, password, deezer, no youtube |
-| `Dockerfile` | the stock Lavalink image plus that file |
-| `render.yaml` | the Render blueprint, with the health check and no start command |
+| `application.yml` | the whole config: port, password, deezer, no youtube |
+| `Dockerfile` | stock Lavalink image, `application.yml`, heap line |
+| `render.yaml` | the blueprint: port, health check, no start command |
