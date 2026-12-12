@@ -8,6 +8,10 @@ start command field stays empty.
 **SoundCloud is the source**, and it needs no key. So the node works as soon as it
 deploys. YouTube is off everywhere.
 
+The search is lavalink's **own** soundcloud source, not LavaSrc's. LavaSrc's
+`scsearch` provider answered `Something went wrong while looking up the track`
+now and then, so `providers` is empty here; the plugin stays for deezer only.
+
 ## deploy on Render
 
 **New** → **Blueprint** → this repo → apply. Wait for the log line
@@ -103,7 +107,7 @@ with devtools:
    **Cookies** → `https://www.deezer.com`.
 3. Copy the value of the `arl` row.
 4. Put it in `application.yml` as written in the comment there, set
-   `deezer: true`, and add the two `dz` lines above `scsearch`.
+   `deezer: true`, and add the two `dz` lines to `providers`.
 
 On an iPhone there is no devtools, so do this on a computer once. The `arl` dies
 when you log out everywhere or deezer expires it.

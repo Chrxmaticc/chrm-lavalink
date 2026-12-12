@@ -1,7 +1,8 @@
 # A stock Lavalink v4 config. No script runs: Lavalink reads this file and
 # downloads the LavaSrc plugin itself on start.
 #
-# soundcloud is the source we search, and it needs no key. deezer is off: it
+# soundcloud is the source we search, and it needs no key. It is answered by
+# lavalink's own soundcloud source, not by the plugin. deezer is off: it
 # needs the arl cookie of a logged-in deezer account, and that cookie is
 # HttpOnly, so javascript cannot read it -- only a browser's devtools can. See
 # the README if you get one. youtube is off and not installed.
@@ -28,12 +29,13 @@ lavalink:
       local: false
 plugins:
   lavasrc:
-    providers:
-      - "scsearch:%QUERY%"
-      # to turn deezer on, add your arl in a deezer block below, set
-      # `deezer: true`, and put these two lines above scsearch:
-      # - "dzsearch:%QUERY%"
-      # - "dzisrc:%ISRC%"
+    # No scsearch here on purpose: lavalink's built-in soundcloud source answers
+    # it. The plugin's scsearch provider was the one that failed now and then
+    # with "something went wrong while looking up the track". Lavasrc stays
+    # installed only for deezer, so add its lines back when you turn deezer on:
+    #   - "dzsearch:%QUERY%"
+    #   - "dzisrc:%ISRC%"
+    providers: []
     sources:
       spotify: false
       applemusic: false
