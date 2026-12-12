@@ -7,6 +7,13 @@ start command field stays empty.
 
 SoundCloud is the source and needs no key. YouTube is off everywhere.
 
+## the node must be 4.2.0 or newer
+
+Discord requires end-to-end encryption (DAVE) in voice, and Lavalink 4.2.0 is the
+first node that speaks it. The Dockerfile pins the image tag 4.2.2 on purpose: a
+floating tag can stay on a cached 4.1 image. Check the version on the running
+node; it must start with `4.2.`.
+
 ## render cannot carry voice
 
 Render drops **UDP**. Lavalink sends voice over UDP, so a node on Render can
@@ -40,7 +47,7 @@ A VPS, Fly.io or Koyeb works the same: any Docker host with UDP, port 10000.
 | file | what it holds |
 | --- | --- |
 | [docs/soundcloud.md](docs/soundcloud.md) | why soundy answers soundcloud, the plugin, the error codes |
-| [docs/voice.md](docs/voice.md) | the 500, the warning icon, the timeout, one voice session, health |
+| [docs/voice.md](docs/voice.md) | the 500, the warning icon, the version, the health lines |
 | [docs/deezer.md](docs/deezer.md) | the `arl` cookie and the deezer lines |
 | [docs/self-host.md](docs/self-host.md) | port 443 or 2333, docker and java, the checks |
 
